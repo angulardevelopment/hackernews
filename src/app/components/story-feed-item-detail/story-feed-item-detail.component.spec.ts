@@ -8,8 +8,8 @@ describe('StoryFeedItemDetailComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ StoryFeedItemDetailComponent ]
-    })
+    imports: [StoryFeedItemDetailComponent]
+})
     .compileComponents();
   }));
 

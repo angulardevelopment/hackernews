@@ -1,19 +1,27 @@
 <ul>
   <div class="comment-wrapper">
-    <div class="comment-header" *ngIf="hasCommentTree">
-      <span *ngIf="(!isActivated && !!kids && !!kids.length)" (click)="toggleActivate()">
-        [<i class="fas fa-plus"></i>]</span>
-      <span *ngIf="(isActivated && !!kids && !!kids.length)" 
-      (click)="toggleActivate()">
-        [<i class="fas fa-minus"></i>]</span>
-      <span class="comment-username" [routerLink]="['/user', by]">{{by}}</span>, {{time}}
-    </div>
-    <pre class="comment-text" [innerHTML]="text"></pre>
-  </div>
-  <ng-container *ngIf="isActivated">
-    <li *ngFor="let comment of kids; let i = index;">
-      <app-collapsible-list [level]="level" [id]="comment" (hasBeenDeleted)="onDeleted($event)">
-      </app-collapsible-list>
-    </li>
-  </ng-container>
-</ul>
+    @if (hasCommentTree) {
+      <div class="comment-header">
+        @if ((!isActivated && !!kids && !!kids.length)) {
+          <span (click)="toggleActivate()">
+            [<i class="fas fa-plus"></i>]</span>
+          }
+          @if ((isActivated && !!kids && !!kids.length)) {
+            <span
+              (click)="toggleActivate()">
+              [<i class="fas fa-minus"></i>]</span>
+            }
+            <span class="comment-username" [routerLink]="['/user', by]">{{by}}</span>, {{time}}
+          </div>
+        }
+        <pre class="comment-text" [innerHTML]="text"></pre>
+      </div>
+      @if (isActivated) {
+        @for (comment of kids; track comment; let i = $index) {
+          <li>
+            <app-collapsible-list [level]="level" [id]="comment" (hasBeenDeleted)="onDeleted($event)">
+            </app-collapsible-list>
+          </li>
+        }
+      }
+    </ul>

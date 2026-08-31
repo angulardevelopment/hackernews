@@ -3,12 +3,13 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { switchMap, map } from 'rxjs/operators';
 import * as moment from 'moment';
 import { CommonService } from 'src/app/services/common.service';
+import { StoryFeedItemComponent } from '../story-feed-item/story-feed-item.component';
 
 @Component({
-  selector: 'app-story-feed',
-  templateUrl: './story-feed.component.html',
-  styleUrls: ['./story-feed.component.scss'],
-  standalone: false
+    selector: 'app-story-feed',
+    templateUrl: './story-feed.component.html',
+    styleUrls: ['./story-feed.component.scss'],
+    imports: [StoryFeedItemComponent]
 })
 export class StoryFeedComponent implements OnInit {
   private subscription: any;
@@ -16,7 +17,7 @@ export class StoryFeedComponent implements OnInit {
   public pagination: boolean;
   public page: number;
   public feedType: string;
-  public feed: Array<string>;
+  public feed: Array<any>;
   public totalPages: number;
   constructor(
     private cdRef: ChangeDetectorRef,
@@ -57,7 +58,9 @@ export class StoryFeedComponent implements OnInit {
   }
 
   ngOnDestroy() {
-    this.subscription.unsubscribe();
+    if (this.subscription) {
+      this.subscription.unsubscribe();
+    }
   }
 
   nextPage() {

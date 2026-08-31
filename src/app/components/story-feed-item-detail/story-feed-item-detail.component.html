@@ -1,19 +1,25 @@
 <div id="story-item-detail-wrapper">
-  <div id="story-item-detail-header" *ngIf="feedItemFetched">
-    <h3>{{title}}</h3>
-    <small *ngIf="url">
-      <a [href]="url">({{url}})</a>
-    </small>
-    <pre id="story-item-details" [innerHTML]="text"></pre>
-    <small>{{score}} points by
-      <span [routerLink]="['/user', by]">{{by}}</span> | {{time}}</small>
+  @if (feedItemFetched) {
+    <div id="story-item-detail-header">
+      <h3>{{title}}</h3>
+      @if (url) {
+        <small>
+          <a [href]="url">({{url}})</a>
+        </small>
+      }
+      <pre id="story-item-details" [innerHTML]="text"></pre>
+      <small>{{score}} points by
+        <span [routerLink]="['/user', by]">{{by}}</span> | {{time}}</small>
+      </div>
+    }
+    <div id="story-item-detail-content">
+      <ul>
+        @for (comment of kids; track comment; let i = $index) {
+          <li>
+            <app-collapsible-list [level]="0" [id]="comment" (hasBeenDeleted)="onDeleted($event)">
+            </app-collapsible-list>
+          </li>
+        }
+      </ul>
+    </div>
   </div>
-  <div id="story-item-detail-content">
-    <ul>
-      <li *ngFor="let comment of kids; let i = index;">
-        <app-collapsible-list [level]="0" [id]="comment" (hasBeenDeleted)="onDeleted($event)">
-        </app-collapsible-list>
-      </li>
-    </ul>
-  </div>
-</div>

@@ -1,6 +1,8 @@
 <div>
   <div (click)="openUrl()">{{index}}. {{title}}
-    <small class="domainName" *ngIf="domain">({{domain}})</small>
+    @if (domain) {
+      <small class="domainName">({{domain}})</small>
+    }
   </div>
   <span>{{ws}}</span>
   <small>{{score}} points by

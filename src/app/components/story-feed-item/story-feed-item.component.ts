@@ -1,20 +1,21 @@
 import { Component, OnInit, Input } from '@angular/core';
+import { RouterLinkActive, RouterLink } from '@angular/router';
 
 @Component({
-  selector: 'app-story-feed-item',
-  templateUrl: './story-feed-item.component.html',
-  styleUrls: ['./story-feed-item.component.scss'],
-  standalone: false
+    selector: 'app-story-feed-item',
+    templateUrl: './story-feed-item.component.html',
+    styleUrls: ['./story-feed-item.component.scss'],
+    imports: [RouterLinkActive, RouterLink]
 })
 export class StoryFeedItemComponent implements OnInit {
 
     @Input() index: number;
-    @Input() id: number;
+    @Input() id: number | string;
     @Input() title: string;
     @Input() url: string;
     @Input() score: number;
     @Input() by: string;
-    @Input() time: number;
+    @Input() time: any;
     @Input() commentsCount: number;
     public domain: string;
     public ws: string;
@@ -35,12 +36,10 @@ export class StoryFeedItemComponent implements OnInit {
   
     ngOnInit() {
       this.domain = this.extractHostname(this.url);
-      this.ws = '\xa0\xa0'.repeat(this.index.toString().length + 1);
+      this.ws = '\xa0\xa0'.repeat(this.index ? this.index.toString().length + 1 : 1);
     }
   
     openUrl() {
       this.url ? window.open(this.url) : window.open(`/item/${this.id}`);
     }
-  }
-
-
+}

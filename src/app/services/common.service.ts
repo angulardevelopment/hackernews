@@ -10,7 +10,7 @@ import { Observable, from } from 'rxjs';
 
 export class CommonService {
 
-  private cacheFeed: string[];
+  private cacheFeed: any[];
   private cacheFeedSize: number;
   // constructor(private _api: Http) {}
   constructor(private _http:HttpClient){
@@ -26,9 +26,9 @@ export class CommonService {
 
 getFeed(feedType): Observable<any> {
   return this._http
-    .get(`https://hacker-news.firebaseio.com/v0/${feedType}.json`)
+    .get<any[]>(`https://hacker-news.firebaseio.com/v0/${feedType}.json`)
     .pipe(map(data => data))
-    .pipe(tap(data => ((this.cacheFeed = data), (this.cacheFeedSize = data.length))));
+    .pipe(tap(data => ((this.cacheFeed = data), (this.cacheFeedSize = data ? data.length : 0))));
 }
 
 getFeedItem(itemId): Observable<any> {

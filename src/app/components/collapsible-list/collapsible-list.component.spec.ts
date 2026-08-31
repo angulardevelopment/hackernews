@@ -8,8 +8,8 @@ describe('CollapsibleListComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ CollapsibleListComponent ]
-    })
+    imports: [CollapsibleListComponent]
+})
     .compileComponents();
   }));
 
