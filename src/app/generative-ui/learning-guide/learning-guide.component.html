@@ -1,0 +1,145 @@
+<div class="guide-container">
+  <!-- Section 1: The 30-Second Big Picture (Normal Chatbot vs Generative UI) -->
+  <section class="big-picture-card">
+    <div class="section-badge">Start Here • 30-Second Explanation</div>
+    <h2>What Is This Project Actually Doing?</h2>
+    <p class="lead-text">
+      Most AI apps trap the user inside a plain text chat box. <strong>Generative UI + Agentic Programming</strong>
+      lets the AI fetch real data using tools and reply with <strong>interactive Angular components</strong>
+      (charts, stat cards, tables, and approval buttons) tailored to what you asked!
+    </p>
+
+    <div class="before-after-grid">
+      <div class="compare-box old-way">
+        <span class="way-pill old-pill">Old Way: Standard AI Chatbot</span>
+        <h4>AI Returns a Wall of Text</h4>
+        <div class="mock-chat-bubble">
+          "Server latency in us-east-1 is 1840ms, while canary is 390ms. Let me know in chat if you want me to shift 80% traffic..."
+        </div>
+        <ul class="way-points">
+          <li>Hard to scan numbers or compare trends quickly</li>
+          <li>No buttons or forms — user has to type more text</li>
+        </ul>
+      </div>
+
+      <div class="compare-box new-way">
+        <span class="way-pill new-pill">This Project: Agentic Generative UI</span>
+        <h4>AI Returns a JSON Recipe &rarr; Angular Renders Live Widgets</h4>
+        <div class="mock-widget-preview">
+          <div class="mini-kpi-row">
+            <div class="mini-kpi"><span>Primary</span><strong>1,840 ms</strong></div>
+            <div class="mini-kpi healthy"><span>Canary</span><strong>390 ms</strong></div>
+          </div>
+          <div class="mini-approve-bar">
+            <span>Shift 80% traffic?</span>
+            <button type="button" (click)="onTryLiveDemo('hitl-deploy')">Try Live Demo &rarr;</button>
+          </div>
+        </div>
+        <ul class="way-points">
+          <li>AI picks from a safe menu of Angular components</li>
+          <li>Clicking buttons inside generated UI talks BACK to the AI!</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 2: Interactive 4-File Project Map -->
+  <section class="walkthrough-card">
+    <div class="section-header-row">
+      <div>
+        <div class="section-badge">Project Architecture Map</div>
+        <h2>How Our Separated Angular Files Work Together</h2>
+        <p class="sub-text">Click each step below to see which file runs and what its code does:</p>
+      </div>
+    </div>
+
+    <div class="step-tabs">
+      @for (step of walkthroughSteps; track step.stepNumber; let idx = $index) {
+        <button
+          type="button"
+          class="step-tab-btn"
+          [class.active]="activeStepIndex === idx"
+          (click)="selectStep(idx)"
+        >
+          <span class="step-pill">{{ step.stepNumber }}</span>
+          <strong>{{ step.title }}</strong>
+        </button>
+      }
+    </div>
+
+    @if (activeStep) {
+      <div class="step-detail-panel">
+        <div class="step-detail-left">
+          <div class="file-chip-row">
+            <span class="file-badge"><i class="fa fa-file-code-o"></i> {{ activeStep.fileName }}</span>
+            <span class="role-chip">{{ activeStep.roleBadge }}</span>
+          </div>
+          <h3>{{ activeStep.stepNumber }}: {{ activeStep.title }}</h3>
+          <p class="step-explanation">{{ activeStep.whatItDoes }}</p>
+          <div class="takeaway-callout">
+            <i class="fa fa-lightbulb-o"></i>
+            <div>
+              <strong>Key Takeaway:</strong> {{ activeStep.keyTakeaway }}
+            </div>
+          </div>
+        </div>
+        <div class="step-detail-right">
+          <span class="code-caption">Simplified Code Preview:</span>
+          <pre class="code-snippet-box"><code>{{ activeStep.codeSnippet }}</code></pre>
+        </div>
+      </div>
+    }
+  </section>
+
+  <!-- Section 3: Plain-English AI & Angular Glossary -->
+  <section class="glossary-section">
+    <div class="glossary-header">
+      <div>
+        <div class="section-badge">Plain-English Dictionary</div>
+        <h2>AI &amp; Generative UI Terms Explained Simply</h2>
+      </div>
+      <div class="glossary-search-box">
+        <i class="fa fa-search"></i>
+        <input
+          type="text"
+          [(ngModel)]="glossarySearch"
+          placeholder="Filter terms (e.g., ReAct, HITL, Schema, Tool)..."
+          aria-label="Search AI terms"
+        />
+      </div>
+    </div>
+
+    <div class="glossary-grid">
+      @for (item of filteredGlossary; track item.id) {
+        <article class="glossary-card">
+          <div class="glossary-top">
+            <span class="term-tag">{{ item.shortTag }}</span>
+            <h3>{{ item.term }}</h3>
+          </div>
+
+          <p class="plain-meaning">{{ item.plainEnglish }}</p>
+
+          <div class="analogy-box">
+            <strong><i class="fa fa-coffee"></i> Everyday Analogy:</strong>
+            <span>{{ item.realWorldAnalogy }}</span>
+          </div>
+
+          <div class="where-box">
+            <strong><i class="fa fa-map-marker"></i> Where to see it here:</strong>
+            <span>{{ item.whereInProject }}</span>
+          </div>
+
+          @if (item.demoScenarioId) {
+            <button
+              type="button"
+              class="btn-see-live"
+              (click)="onTryLiveDemo(item.demoScenarioId)"
+            >
+              <i class="fa fa-play-circle"></i> See This Live in Studio
+            </button>
+          }
+        </article>
+      }
+    </div>
+  </section>
+</div>

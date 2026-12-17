@@ -1,0 +1,535 @@
+<div class="studio-shell">
+  <!-- Top Hero & Navigation Bar -->
+  <header class="studio-header">
+    <div class="brand-cluster">
+      <div class="brand-icon">
+        <i class="fa fa-cubes"></i>
+      </div>
+      <div>
+        <div class="eyebrow-row">
+          <span class="eyebrow-badge">Angular 22 Reference Architecture</span>
+          <span class="eyebrow-dot">•</span>
+          <span class="eyebrow-sub">Structured Schema + ReAct Loop + HITL</span>
+        </div>
+        <h1>Generative UI &amp; Agentic Programming Studio</h1>
+      </div>
+    </div>
+
+    <nav class="view-switcher" aria-label="Demo Views">
+      <button
+        type="button"
+        class="switch-btn guide-highlight-btn"
+        [class.active]="activeView === 'guide'"
+        (click)="activeView = 'guide'"
+      >
+        <i class="fa fa-graduation-cap"></i> Start Here: Easy Guide &amp; AI Terms
+      </button>
+      <button
+        type="button"
+        class="switch-btn"
+        [class.active]="activeView === 'studio'"
+        (click)="activeView = 'studio'"
+      >
+        <i class="fa fa-terminal"></i> Live Agentic Studio
+      </button>
+      <button
+        type="button"
+        class="switch-btn"
+        [class.active]="activeView === 'architecture'"
+        (click)="activeView = 'architecture'"
+      >
+        <i class="fa fa-sitemap"></i> Architectural Patterns
+      </button>
+    </nav>
+  </header>
+
+  <!-- REAL AI BACKEND ON/OFF LIVE DEMO CONTROL BAR -->
+  <section class="ai-engine-bar" [class.real-mode-active]="realAiConfig.enabled">
+    <div class="engine-bar-main">
+      <div class="engine-switch-cluster">
+        <button
+          type="button"
+          class="mode-toggle-switch"
+          [class.is-on]="realAiConfig.enabled"
+          [disabled]="isAgentBusy"
+          (click)="toggleRealAiMode()"
+          role="switch"
+          [attr.aria-checked]="realAiConfig.enabled"
+        >
+          <span class="toggle-knob"></span>
+          <span class="toggle-label">
+            {{ realAiConfig.enabled ? 'REAL AI BACKEND: ON' : 'REAL AI BACKEND: OFF (Simulated)' }}
+          </span>
+        </button>
+
+        @if (!realAiConfig.enabled) {
+          <span class="engine-mode-desc">
+            <i class="fa fa-bolt"></i> Running instant browser simulation (zero API key needed). Flip
+            <strong>ON</strong> to connect your TypeScript Express backend + live LLM!
+          </span>
+        } @else {
+          <span
+            class="health-pill"
+            [class.online]="backendHealth.online"
+            [class.offline]="!backendHealth.online"
+          >
+            <i
+              class="fa"
+              [ngClass]="
+                backendHealth.checking
+                  ? 'fa-circle-o-notch fa-spin'
+                  : backendHealth.online
+                    ? 'fa-check-circle'
+                    : 'fa-exclamation-triangle'
+              "
+            ></i>
+            {{ backendHealth.message }}
+          </span>
+        }
+      </div>
+
+      <div class="engine-bar-actions">
+        @if (realAiConfig.enabled) {
+          <button
+            type="button"
+            class="engine-util-btn"
+            (click)="refreshBackendHealth()"
+            title="Ping http://localhost:3001/api/health"
+          >
+            <i class="fa fa-refresh"></i> Test Backend
+          </button>
+          <button
+            type="button"
+            class="engine-util-btn"
+            (click)="showAiConfigDrawer = !showAiConfigDrawer"
+          >
+            <i class="fa fa-sliders"></i>
+            {{ showAiConfigDrawer ? 'Hide AI Settings' : 'Model & API Key' }}
+          </button>
+        }
+      </div>
+    </div>
+
+    @if (realAiConfig.enabled && showAiConfigDrawer) {
+      <div class="ai-config-drawer">
+        <div class="config-field">
+          <label>AI Provider</label>
+          <select
+            [ngModel]="realAiConfig.provider"
+            (ngModelChange)="onProviderChange($event)"
+            aria-label="Select LLM Provider"
+          >
+            <option value="gemini">Google Gemini (Recommended)</option>
+            <option value="openai">OpenAI</option>
+            <option value="ollama">Local Ollama (Free, No API Key)</option>
+          </select>
+        </div>
+
+        <div class="config-field">
+          <label>Model Name</label>
+          <input
+            type="text"
+            [(ngModel)]="realAiConfig.model"
+            placeholder="e.g. gemini-2.5-flash"
+          />
+        </div>
+
+        @if (realAiConfig.provider !== 'ollama') {
+          <div class="config-field key-field">
+            <label>
+              API Key
+              @if (realAiConfig.provider === 'gemini' && backendHealth.geminiEnvConfigured) {
+                <span class="env-ready-tag">Loaded in server/.env</span>
+              } @else if (realAiConfig.provider === 'openai' && backendHealth.openaiEnvConfigured) {
+                <span class="env-ready-tag">Loaded in server/.env</span>
+              }
+            </label>
+            <input
+              type="password"
+              [(ngModel)]="realAiConfig.apiKey"
+              placeholder="Paste key here OR set GEMINI_API_KEY in server/.env"
+              autocomplete="off"
+            />
+          </div>
+        }
+
+        <div class="config-field">
+          <label>TypeScript Backend URL</label>
+          <input type="text" [(ngModel)]="realAiConfig.backendUrl" />
+        </div>
+      </div>
+    }
+  </section>
+
+  <!-- Friendly Onboarding Strip -->
+  @if (activeView === 'studio') {
+    <div class="onboarding-strip">
+      <div class="onboarding-text">
+        <i class="fa fa-question-circle"></i>
+        <span>
+          <strong>New to these components &amp; AI terms?</strong>
+          Open the
+          <button type="button" class="inline-link-btn" (click)="activeView = 'guide'">
+            Start Here: Easy Guide &amp; AI Terms
+          </button>
+          tab for a plain-English map of every Angular file and AI buzzword!
+        </span>
+      </div>
+      <button
+        type="button"
+        class="hints-toggle-btn"
+        [class.hints-on]="showBeginnerHints"
+        (click)="toggleBeginnerHints()"
+      >
+        <i class="fa fa-lightbulb-o"></i>
+        Beginner Hints: {{ showBeginnerHints ? 'ON' : 'OFF' }}
+      </button>
+    </div>
+  }
+
+  @if (activeView === 'guide') {
+    <app-learning-guide
+      [walkthroughSteps]="walkthroughSteps"
+      [glossaryTerms]="glossaryTerms"
+      (launchScenarioById)="runScenarioById($event)"
+    ></app-learning-guide>
+  } @else if (activeView === 'studio') {
+    @if (showBeginnerHints) {
+      <div class="beginner-hint-banner">
+        <strong>How to test this screen (Step 1):</strong>
+        Click any of the 4 preset cards below (or type your own question). Instead of replying with
+        plain chat text, our AI service (<code>agentic-engine.service.ts</code>) will fetch data and
+        choose which Angular UI widgets to build!
+      </div>
+    }
+
+    <!-- Preset Agentic Scenarios Bar -->
+    <section class="scenarios-strip">
+      @for (scenario of scenarios; track scenario.id) {
+        <button
+          type="button"
+          class="scenario-card"
+          [disabled]="isAgentBusy"
+          (click)="runScenario(scenario)"
+        >
+          <span class="scenario-badge">{{ scenario.badge }}</span>
+          <strong class="scenario-title">{{ scenario.title }}</strong>
+          <span class="scenario-desc">{{ scenario.description }}</span>
+        </button>
+      }
+    </section>
+
+    <!-- Main Split Workspace: Left Agentic Canvas + Right Live JSON Schema Inspector -->
+    <div class="workspace-grid">
+      <main class="agent-canvas-column">
+        <!-- Prompt Composer -->
+        <form class="prompt-composer" (ngSubmit)="submitPrompt()">
+          <div class="prompt-input-wrap">
+            <i class="fa fa-magic prompt-icon"></i>
+            <input
+              type="text"
+              name="agentPrompt"
+              [(ngModel)]="promptInput"
+              [disabled]="isAgentBusy"
+              placeholder="Ask the agent to research Hacker News, compare GenUI patterns, or propose a canary rollout..."
+              autocomplete="off"
+            />
+          </div>
+          <div class="composer-actions">
+            <button type="submit" class="btn-run" [disabled]="isAgentBusy || !promptInput.trim()">
+              @if (isAgentBusy) {
+                <i class="fa fa-circle-o-notch fa-spin"></i> Synthesizing...
+              } @else {
+                <i class="fa fa-paper-plane"></i> Generate UI
+              }
+            </button>
+            @if (turns.length > 0) {
+              <button
+                type="button"
+                class="btn-clear"
+                [disabled]="isAgentBusy"
+                (click)="clearWorkspace()"
+                title="Clear turns"
+              >
+                Clear
+              </button>
+            }
+          </div>
+        </form>
+
+        <!-- Multi-Turn Agentic Stream -->
+        @if (turns.length === 0) {
+          <div class="empty-canvas">
+            <i class="fa fa-magic empty-icon"></i>
+            <h3>Ready to Dynamically Synthesize UI</h3>
+            <p>
+              Select one of the scenario cards above or enter a custom prompt to watch the Agent plan,
+              call tools, and emit a structured Angular UI schema.
+            </p>
+          </div>
+        } @else {
+          <div class="turns-feed">
+            @for (turn of turns; track turn.id) {
+              <article
+                class="turn-card"
+                [class.inspected]="inspectedTurn?.id === turn.id"
+                (click)="selectTurnForInspection(turn.id)"
+              >
+                <div class="turn-user-bar">
+                  <div class="user-prompt-chip">
+                    <span class="role-pill">User / Event</span>
+                    <span class="prompt-text">{{ turn.userPrompt }}</span>
+                  </div>
+                  <div class="turn-meta-right">
+                    @if (turn.engineBadge) {
+                      <span class="engine-origin-pill" [class.real-origin]="turn.isRealAi">
+                        <i class="fa" [ngClass]="turn.isRealAi ? 'fa-cloud' : 'fa-desktop'"></i>
+                        {{ turn.engineBadge }}
+                      </span>
+                    }
+                    <span class="turn-time">{{ turn.timestamp }}</span>
+                  </div>
+                </div>
+
+                @if (showBeginnerHints) {
+                  <div class="beginner-inline-tip dark-tip">
+                    <strong>Step 2 — What is this dark "ReAct Loop" box?</strong>
+                    "ReAct" stands for <em>Reason + Act</em>. Before drawing any UI, the AI thinks
+                    (<code>thought</code>), calls an API function like Hacker News search
+                    (<code>tool_call</code>), reads the API numbers (<code>observation</code>), and
+                    picks UI components (<code>ui_synthesis</code>).
+                  </div>
+                }
+
+                <!-- Agent ReAct Reasoning & Tool-Call Trace -->
+                <div class="trace-box">
+                  <div class="trace-box-header">
+                    <span>
+                      <i class="fa fa-cogs"></i> Agentic ReAct Loop ({{ turn.trace.length }} steps)
+                    </span>
+                    @if (turn.isStreaming) {
+                      <span class="streaming-indicator">
+                        <i class="fa fa-circle-o-notch fa-spin"></i> Executing loop...
+                      </span>
+                    } @else {
+                      <span class="grounded-indicator">
+                        <i class="fa fa-shield"></i> Schema Validated
+                      </span>
+                    }
+                  </div>
+
+                  <div class="trace-steps">
+                    @for (step of turn.trace; track step.id) {
+                      <div class="trace-step" [ngClass]="'phase-' + step.phase">
+                        <span class="phase-tag">{{ step.phase }}</span>
+                        <div class="step-body">
+                          <strong>{{ step.label }}</strong>
+                          <p>{{ step.detail }}</p>
+                        </div>
+                        <span class="step-latency">{{ step.latencyMs }}ms</span>
+                      </div>
+                    }
+                  </div>
+                </div>
+
+                @if (showBeginnerHints && turn.uiEnvelope) {
+                  <div class="beginner-inline-tip">
+                    <strong>Step 3 — Dynamically Rendered Angular UI (<code>dynamic-ui-renderer.component</code>):</strong>
+                    Everything in the white card below was built automatically from the AI's JSON
+                    recipe! Try clicking buttons inside the widgets (like <em>Approve</em> or
+                    <em>Ask Agent to Synthesize Brief</em>) to see the UI talk <strong>back</strong>
+                    to the AI.
+                  </div>
+                }
+
+                <!-- Dynamically Rendered Angular Component Tree -->
+                <app-dynamic-ui-renderer
+                  [turnId]="turn.id"
+                  [envelope]="turn.uiEnvelope"
+                  (uiAction)="handleUiInteraction($event)"
+                ></app-dynamic-ui-renderer>
+              </article>
+            }
+          </div>
+        }
+      </main>
+
+      <!-- Right Developer Inspector Panel -->
+      <aside class="inspector-panel">
+        <div class="inspector-tabs">
+          <button
+            type="button"
+            [class.active]="inspectorTab === 'schema'"
+            (click)="inspectorTab = 'schema'"
+          >
+            <i class="fa fa-code"></i> JSON Schema
+          </button>
+          <button
+            type="button"
+            [class.active]="inspectorTab === 'catalog'"
+            (click)="inspectorTab = 'catalog'"
+          >
+            <i class="fa fa-puzzle-piece"></i> Catalog ({{ registeredCatalog.length }})
+          </button>
+          <button
+            type="button"
+            [class.active]="inspectorTab === 'events'"
+            (click)="inspectorTab = 'events'"
+          >
+            <i class="fa fa-exchange"></i> Action Bus ({{ eventBusLogs.length }})
+          </button>
+        </div>
+
+        @if (inspectorTab === 'schema') {
+          <div class="inspector-body">
+            @if (showBeginnerHints) {
+              <p class="inspector-note">
+                <strong>Behind the Scenes:</strong> This is the exact JSON data
+                (<code>GenerativeUiEnvelope</code>) that tells Angular which widgets to show on the
+                left. Click <strong>Live Edit JSON</strong> to change a title or value yourself!
+              </p>
+            }
+            <div class="inspector-toolbar">
+              <span class="toolbar-title">
+                Structured LLM Payload
+                @if (inspectedTurn) {
+                  <code>{{ inspectedTurn.id }}</code>
+                }
+              </span>
+              @if (inspectedTurn?.uiEnvelope && !isEditingSchema) {
+                <button type="button" class="mini-btn" (click)="startSchemaEdit()">
+                  <i class="fa fa-pencil"></i> Live Edit JSON
+                </button>
+              }
+            </div>
+
+            @if (!isEditingSchema) {
+              <pre class="schema-code-view"><code>{{ formattedInspectedSchema }}</code></pre>
+            } @else {
+              <div class="schema-editor-box">
+                <textarea
+                  rows="20"
+                  [(ngModel)]="editableSchemaText"
+                  aria-label="Editable Generative UI JSON Schema"
+                ></textarea>
+                @if (schemaEditError) {
+                  <div class="schema-error">{{ schemaEditError }}</div>
+                }
+                <div class="editor-actions">
+                  <button type="button" class="btn-apply-patch" (click)="applySchemaPatch()">
+                    Apply Schema &amp; Re-Render UI
+                  </button>
+                  <button type="button" class="mini-btn" (click)="cancelSchemaEdit()">
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+        }
+
+        @if (inspectorTab === 'catalog') {
+          <div class="inspector-body">
+            <p class="inspector-note">
+              <strong>Controlled Generative UI Guardrail:</strong> Think of this as the AI's allowed
+              LEGO brick menu (defined in <code>generative-ui.models.ts</code>). The AI can only pick
+              from these 6 Angular widgets.
+            </p>
+            <div class="catalog-list">
+              @for (item of registeredCatalog; track item.type) {
+                <div class="catalog-item">
+                  <code>{{ item.type }}</code>
+                  <span>{{ item.role }}</span>
+                </div>
+              }
+            </div>
+          </div>
+        }
+
+        @if (inspectorTab === 'events') {
+          <div class="inspector-body">
+            <p class="inspector-note">
+              <strong>Bi-Directional Event Bus:</strong> Logs every time you submit a prompt or click
+              a button inside a generated widget to trigger a new AI turn.
+            </p>
+            <div class="event-log-list">
+              @for (entry of eventBusLogs; track $index) {
+                <div class="event-row">
+                  <span class="event-time">{{ entry.time }}</span>
+                  <span class="event-text">{{ entry.summary }}</span>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </aside>
+    </div>
+  } @else {
+    <!-- Architectural Patterns & Concepts Reference View -->
+    <section class="architecture-view">
+      <div class="pipeline-banner">
+        <h2>End-to-End Agentic Generative UI Reference Pipeline</h2>
+        <p>
+          Instead of hardcoding every screen or dumping raw unstructured text into a chat bubble,
+          Agentic applications treat the LLM as a <strong>runtime UX orchestrator</strong> bounded by
+          deterministic schemas and design-system components.
+        </p>
+        <div class="pipeline-flow">
+          <div class="flow-node">
+            <span class="step-num">01</span>
+            <strong>User Intent / UI Callback</strong>
+            <small>Natural language or semantic widget event</small>
+          </div>
+          <i class="fa fa-long-arrow-right flow-arrow"></i>
+          <div class="flow-node">
+            <span class="step-num">02</span>
+            <strong>ReAct Planner &amp; Tools</strong>
+            <small>Fetches live APIs (e.g., HN Algolia, Telemetry)</small>
+          </div>
+          <i class="fa fa-long-arrow-right flow-arrow"></i>
+          <div class="flow-node">
+            <span class="step-num">03</span>
+            <strong>Constrained JSON Schema</strong>
+            <small>Selects layout strategy &amp; typed block props</small>
+          </div>
+          <i class="fa fa-long-arrow-right flow-arrow"></i>
+          <div class="flow-node highlight-node">
+            <span class="step-num">04</span>
+            <strong>Angular Component Catalog</strong>
+            <small>Safe &#64;switch hydration + HITL action bindings</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="patterns-grid">
+        @for (pattern of architecturePatterns; track pattern.name; let idx = $index) {
+          <article class="pattern-card">
+            <div class="pattern-top">
+              <span class="pattern-category">{{ pattern.category }}</span>
+              <h3>{{ pattern.name }}</h3>
+              <p class="pattern-subtitle">{{ pattern.subtitle }}</p>
+            </div>
+
+            <p class="pattern-summary">{{ pattern.summary }}</p>
+
+            <div class="mini-flow">
+              @for (step of pattern.flowSteps; track step; let last = $last) {
+                <span class="mini-step">{{ step }}</span>
+                @if (!last) {
+                  <span class="mini-sep">&rarr;</span>
+                }
+              }
+            </div>
+
+            <div class="pattern-footer">
+              <p class="tradeoff-note"><strong>Architectural Trade-off:</strong> {{ pattern.tradeoff }}</p>
+              <button type="button" class="try-pattern-btn" (click)="tryPatternInStudio(idx)">
+                <i class="fa fa-play-circle"></i> Run Live Pattern Demo
+              </button>
+            </div>
+          </article>
+        }
+      </div>
+    </section>
+  }
+</div>

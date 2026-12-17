@@ -1,12 +1,12 @@
 import { Component } from '@angular/core';
-import { BasicComponent } from './basic/basic.component';
+import { GenerativeUiDemoComponent } from './generative-ui/generative-ui-demo.component';
 
 @Component({
-    selector: 'app-root',
-    templateUrl: './app.component.html',
-    styleUrls: ['./app.component.scss'],
-    imports: [BasicComponent]
+  selector: 'app-root',
+  templateUrl: './app.component.html',
+  styleUrls: ['./app.component.scss'],
+  imports: [GenerativeUiDemoComponent],
 })
 export class AppComponent {
-  title = 'app';
+  title = 'Generative UI & Agentic Programming Studio';
 }

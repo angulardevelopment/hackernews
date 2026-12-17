@@ -1,0 +1,223 @@
+@if (envelope) {
+  <div class="genui-surface" [attr.data-layout]="envelope.layoutStrategy">
+    <div class="envelope-meta">
+      <span class="meta-pill intent-pill">
+        <i class="fa fa-bolt"></i> Intent: {{ envelope.intent }}
+      </span>
+      <span class="meta-pill layout-pill">
+        <i class="fa fa-th-large"></i> Layout: {{ envelope.layoutStrategy }}
+      </span>
+      <span class="meta-pill version-pill">
+        Schema v{{ envelope.schemaVersion }} • {{ envelope.blocks.length }} blocks
+      </span>
+    </div>
+
+    <p class="assistant-narrative">{{ envelope.assistantNarrative }}</p>
+
+    <div class="blocks-stack">
+      @for (block of envelope.blocks; track block.id) {
+        @switch (block.type) {
+          @case ('insight-banner') {
+            <section class="ui-block banner-block" [ngClass]="'severity-' + block.severity">
+              <div class="banner-header">
+                <span class="banner-badge">{{ block.badge }}</span>
+                <span class="widget-tag">widget: insight-banner</span>
+              </div>
+              <h4 class="banner-title">{{ block.title }}</h4>
+              <p class="banner-summary">{{ block.summary }}</p>
+            </section>
+          }
+
+          @case ('stat-grid') {
+            <section class="ui-block stat-block">
+              <div class="block-header">
+                <h4>{{ block.title }}</h4>
+                <span class="widget-tag">widget: stat-grid</span>
+              </div>
+              <div class="stat-grid">
+                @for (metric of block.metrics; track metric.label) {
+                  <div class="stat-tile">
+                    <span class="stat-label">{{ metric.label }}</span>
+                    <strong class="stat-value">{{ metric.value }}</strong>
+                    <span class="stat-delta" [ngClass]="'trend-' + metric.trend">
+                      @if (metric.trend === 'up') {
+                        <i class="fa fa-arrow-up"></i>
+                      } @else if (metric.trend === 'down') {
+                        <i class="fa fa-arrow-down"></i>
+                      } @else {
+                        <i class="fa fa-minus"></i>
+                      }
+                      {{ metric.delta }}
+                    </span>
+                  </div>
+                }
+              </div>
+            </section>
+          }
+
+          @case ('bar-chart') {
+            <section class="ui-block chart-block">
+              <div class="block-header">
+                <div>
+                  <h4>{{ block.title }}</h4>
+                  <p class="block-subtitle">{{ block.subtitle }}</p>
+                </div>
+                <span class="widget-tag">widget: bar-chart</span>
+              </div>
+              <div class="bar-list">
+                @for (bar of block.bars; track bar.label) {
+                  <div class="bar-row">
+                    <div class="bar-label-row">
+                      <span class="bar-name">{{ bar.label }}</span>
+                      <span class="bar-figure">{{ bar.value }} {{ bar.unit }}</span>
+                    </div>
+                    <div class="bar-track">
+                      <div
+                        class="bar-fill"
+                        [ngClass]="'accent-' + (bar.accent || 'indigo')"
+                        [style.width.%]="calculateBarWidth(bar)"
+                      ></div>
+                    </div>
+                  </div>
+                }
+              </div>
+            </section>
+          }
+
+          @case ('story-cards') {
+            <section class="ui-block stories-block">
+              <div class="block-header">
+                <h4>{{ block.title }}</h4>
+                <span class="widget-tag">widget: story-cards</span>
+              </div>
+              <div class="stories-grid">
+                @for (story of block.stories; track story.objectID) {
+                  <article class="story-card">
+                    <div class="story-card-top">
+                      <span class="story-chip">{{ story.tag }}</span>
+                      <button
+                        type="button"
+                        class="icon-btn"
+                        [class.active]="story.bookmarked"
+                        (click)="onToggleBookmark(block.id, story)"
+                        title="Save to session memory"
+                      >
+                        <i class="fa" [ngClass]="story.bookmarked ? 'fa-bookmark' : 'fa-bookmark-o'"></i>
+                      </button>
+                    </div>
+                    <a class="story-title" [href]="story.url" target="_blank" rel="noopener noreferrer">
+                      {{ story.title }}
+                    </a>
+                    <div class="story-meta">
+                      <span><i class="fa fa-caret-up"></i> {{ story.points }} pts</span>
+                      <span><i class="fa fa-comments-o"></i> {{ story.numComments }}</span>
+                      <span>by {{ story.author }}</span>
+                    </div>
+                    <div class="story-actions">
+                      <button
+                        type="button"
+                        class="agent-action-btn"
+                        (click)="onRequestAgentBrief(block.id, story)"
+                      >
+                        <i class="fa fa-magic"></i> Ask Agent to Synthesize Brief
+                      </button>
+                    </div>
+                  </article>
+                }
+              </div>
+            </section>
+          }
+
+          @case ('comparison-table') {
+            <section class="ui-block table-block">
+              <div class="block-header">
+                <h4>{{ block.title }}</h4>
+                <span class="widget-tag">widget: comparison-table</span>
+              </div>
+              <div class="table-scroll">
+                <table class="comparison-table">
+                  <thead>
+                    <tr>
+                      @for (header of block.headers; track header) {
+                        <th>{{ header }}</th>
+                      }
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (row of block.rows; track row.pattern) {
+                      <tr [class.recommended-row]="row.recommended">
+                        <td>
+                          <strong>{{ row.pattern }}</strong>
+                          @if (row.recommended) {
+                            <span class="rec-pill">Recommended</span>
+                          }
+                        </td>
+                        <td>{{ row.controlLevel }}</td>
+                        <td>{{ row.securityProfile }}</td>
+                        <td>{{ row.bestUseCase }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          }
+
+          @case ('hitl-approval') {
+            <section class="ui-block hitl-block" [class.resolved]="!!block.resolvedState">
+              <div class="block-header">
+                <div class="hitl-title-group">
+                  <span class="risk-badge" [ngClass]="'risk-' + block.riskLevel.toLowerCase()">
+                    {{ block.riskLevel }} Risk Gate
+                  </span>
+                  <h4>{{ block.title }}</h4>
+                </div>
+                <span class="widget-tag">widget: hitl-approval</span>
+              </div>
+              <p class="hitl-desc">{{ block.description }}</p>
+
+              <div class="param-grid">
+                @for (param of block.parameters; track param.key) {
+                  <div class="param-item">
+                    <span class="param-label">{{ param.label }}</span>
+                    <code class="param-value">{{ param.value }}</code>
+                  </div>
+                }
+              </div>
+
+              @if (!block.resolvedState) {
+                <div class="hitl-actions">
+                  <button
+                    type="button"
+                    class="btn-approve"
+                    (click)="onHitlDecision(block, true)"
+                  >
+                    <i class="fa fa-check-circle"></i> {{ block.approveLabel }}
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-reject"
+                    (click)="onHitlDecision(block, false)"
+                  >
+                    <i class="fa fa-times-circle"></i> {{ block.rejectLabel }}
+                  </button>
+                </div>
+              } @else {
+                <div class="hitl-resolution" [ngClass]="'state-' + block.resolvedState">
+                  <i
+                    class="fa"
+                    [ngClass]="block.resolvedState === 'approved' ? 'fa-check-circle' : 'fa-ban'"
+                  ></i>
+                  <span>
+                    Operator {{ block.resolvedState === 'approved' ? 'approved' : 'rejected' }} action
+                    <code>{{ block.actionId }}</code> — callback dispatched to Agent loop.
+                  </span>
+                </div>
+              }
+            </section>
+          }
+        }
+      }
+    </div>
+  </div>
+}
